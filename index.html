@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+    }
+
+    #modeSelection {
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        border: none;
+        margin: 5px;
+        border-radius: 8px;
+        cursor: pointer;
+        background: rgba(255,255,255,0.1);
+        color: white;
+        backdrop-filter: blur(5px);
+        transition: all 0.3s ease;
+    }
+
+    button:hover {
+        background: rgba(255,255,255,0.2);
+        transform: scale(1.05);
+    }
+
+    #board {
+        display: grid;
+        grid-template-columns: repeat(3, 110px);
+        grid-template-rows: repeat(3, 110px);
+        gap: 8px;
+        padding: 15px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 15px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .cell {
+        background: rgba(255,255,255,0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5em;
+        cursor: pointer;
+        border-radius: 10px;
+        user-select: none;
+        transition: all 0.3s ease;
+    }
+
+    .cell:hover:not(.taken) {
+        background: rgba(255,255,255,0.15);
+        transform: scale(1.05);
+    }
+
+    .cell.taken {
+        cursor: not-allowed;
+    }
+
+    .cell.X {
+        color: #00f2fe;
+        text-shadow: 0 0 10px #00f2fe, 0 0 20px #00f2fe;
+    }
+
+    .cell.O {
+        color: #ff6ec7;
+        text-shadow: 0 0 10px #ff6ec7, 0 0 20px #ff6ec7;
+    }
+
+    #status {
+        margin-top: 20px;
+        font-size: 1.2em;
+        background: rgba(255,255,255,0.1);
+        padding: 10px 20px;
+        border-radius: 8px;
+        backdrop-filter: blur(5px);
+    }
+</style>
+</head>
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div id="modeSelection">
+    <button onclick="setMode('pvp')">Player vs Player</button>
+    <button onclick="setMode('pvc')">Player vs Computer</button>
+</div>
+
+<div id="board"></div>
+
+<p id="status"></p>
+
+<script>
+    const boardElement = document.getElementById("board");
+    const statusElement = document.getElementById("status");
+    let board = Array(9).fill("");
+    let currentPlayer = "X";
+    let mode = "";
+    let gameOver = false;
+
+    function setMode(selectedMode) {
+        mode = selectedMode;
+        resetGame();
+    }
+
+    function resetGame() {
+        board = Array(9).fill("");
+        currentPlayer = "X";
+        gameOver = false;
+        boardElement.innerHTML = "";
+        statusElement.textContent = `${currentPlayer}'s turn`;
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.dataset.index = i;
+            cell.addEventListener("click", cellClick);
+            boardElement.appendChild(cell);
+        }
+    }
+
+    function cellClick(e) {
+        const index = e.target.dataset.index;
+        if (board[index] !== "" || gameOver) return;
+
+        board[index] = currentPlayer;
+        e.target.textContent = currentPlayer;
+        e.target.classList.add("taken", currentPlayer);
+
+        if (checkWinner()) {
+            statusElement.textContent = `${currentPlayer} wins! 🎉`;
+            gameOver = true;
+            return;
+        } else if (board.every(cell => cell !== "")) {
+            statusElement.textContent = "It's a draw! 🤝";
+            gameOver = true;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusElement.textContent = `${currentPlayer}'s turn`;
+
+        if (mode === "pvc" && currentPlayer === "O" && !gameOver) {
+            setTimeout(computerMove, 500);
+        }
+    }
+
+    function computerMove() {
+        let emptyIndices = board.map((val, idx) => val === "" ? idx : null).filter(v => v !== null);
+        let randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        document.querySelector(`.cell[data-index="${randomIndex}"]`).click();
+    }
+
+    function checkWinner() {
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+        return winPatterns.some(pattern => {
+            const [a, b, c] = pattern;
+            return board[a] && board[a] === board[b] && board[a] === board[c];
+        });
+    }
+</script>
+
+</body>
+</html>
